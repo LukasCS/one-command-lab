@@ -1,0 +1,162 @@
+{
+  "upSeconds": 3.6,
+  "firstRunSeconds": 101.0,
+  "firstRunRecap": {
+    "backup1": {
+      "ok": 22,
+      "changed": 17,
+      "unreachable": 0,
+      "failed": 0,
+      "skipped": 0,
+      "rescued": 0,
+      "ignored": 0
+    },
+    "game1": {
+      "ok": 40,
+      "changed": 31,
+      "unreachable": 0,
+      "failed": 0,
+      "skipped": 0,
+      "rescued": 0,
+      "ignored": 0
+    },
+    "monitor1": {
+      "ok": 25,
+      "changed": 19,
+      "unreachable": 0,
+      "failed": 0,
+      "skipped": 0,
+      "rescued": 0,
+      "ignored": 0
+    }
+  },
+  "secondRunSeconds": 43.2,
+  "secondRunRecap": {
+    "backup1": {
+      "ok": 19,
+      "changed": 0,
+      "unreachable": 0,
+      "failed": 0,
+      "skipped": 0,
+      "rescued": 0,
+      "ignored": 0
+    },
+    "game1": {
+      "ok": 35,
+      "changed": 0,
+      "unreachable": 0,
+      "failed": 0,
+      "skipped": 1,
+      "rescued": 0,
+      "ignored": 0
+    },
+    "monitor1": {
+      "ok": 21,
+      "changed": 0,
+      "unreachable": 0,
+      "failed": 0,
+      "skipped": 0,
+      "rescued": 0,
+      "ignored": 0
+    }
+  },
+  "restoreSeconds": 4.4,
+  "alertSeconds": 17.0,
+  "resolveSeconds": 5.0,
+  "when": "2026-12-11T16:55:00Z",
+  "ansible": "ansible-playbook [core 2.22.1]",
+  "passed": 18,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "site.yml sets up three fresh servers in one run",
+      "ok": true,
+      "detail": "101 s, changed backup1 17, game1 31, monitor1 19"
+    },
+    {
+      "name": "a second run changes nothing",
+      "ok": true,
+      "detail": "43 s, changed backup1 0, game1 0, monitor1 0"
+    },
+    {
+      "name": "the game server answers from outside its server",
+      "ok": true,
+      "detail": "5 players"
+    },
+    {
+      "name": "the game server runs as its own user under systemd",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "SSH password logins are off on every server",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the admin user can log in with the key and use sudo",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Prometheus scrapes all 5 targets and all are up",
+      "ok": true,
+      "detail": "gameserver 172.30.0.10:7777, node 172.30.0.10:9100, node 172.30.0.11:9100, node 172.30.0.12:9100, prometheus 127.0.0.1:9090"
+    },
+    {
+      "name": "Prometheus sees the game's 5 players",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the alert rules are loaded",
+      "ok": true,
+      "detail": "BackupNeverRan, BackupTooOld, DiskAlmostFull, GameServerDown, HostDown"
+    },
+    {
+      "name": "the backup timer is on",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "a backup runs",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the backup is on the backup server",
+      "ok": true,
+      "detail": "1 snapshot"
+    },
+    {
+      "name": "Prometheus sees the time of the last backup",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the backup key cannot open a shell on the backup server",
+      "ok": true,
+      "detail": "This service allows sftp connections only."
+    },
+    {
+      "name": "restore.yml brings back the lost data",
+      "ok": true,
+      "detail": "players after the loss 0, after the restore 5, 4 s"
+    },
+    {
+      "name": "no game alert is pending before the stop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "GameServerDown fires when the game server stops",
+      "ok": true,
+      "detail": "17.0 s after the stop (rule waits 15 s)"
+    },
+    {
+      "name": "the alert clears when it is back",
+      "ok": true,
+      "detail": "5.0 s"
+    }
+  ]
+}

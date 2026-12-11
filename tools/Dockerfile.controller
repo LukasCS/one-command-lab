@@ -1,0 +1,8 @@
+# The machine that runs Ansible in tools/see_it_run.py: Python, ansible-core from requirements.txt, an SSH client
+# and the Docker command line (it starts the three lab servers through the host's Docker).
+FROM docker:28-cli AS docker
+FROM python:3.13-slim-bookworm
+RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends openssh-client >/dev/null && rm -rf /var/lib/apt/lists/*
+COPY --from=docker /usr/local/bin/docker /usr/local/bin/docker
+COPY requirements.txt /tmp/requirements.txt
+RUN pip install -q --no-cache-dir -r /tmp/requirements.txt

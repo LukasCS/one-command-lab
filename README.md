@@ -50,6 +50,29 @@ Three runs of `lab/lab.py test` on one 4-core Linux machine, ansible-core 2.22.1
 
 The first `site.yml` run changes 30 things on the game server, 17 on the monitoring server and 16 on the backup server. In run 1 the alert time was measured while a stop from the restore step was still in Prometheus, so it is left out; the test now waits for a clean state first.
 
+### Run again on a laptop (2026-12-11)
+
+`python tools/see_it_run.py --runs 3` runs the same test from Windows: Ansible cannot run on Windows, so a
+controller container (`tools/Dockerfile.controller`: Python 3.13, ansible-core 2.22.1, ssh, the Docker command line)
+joins the lab's network and starts the three servers through the host's Docker. Laptop: Intel Core Ultra 9 275HX,
+Docker Desktop. Files: `results/lab-run-laptop-1.json` to `-3.json`.
+
+| Step | Run 1 | Run 2 | Run 3 |
+|---|---:|---:|---:|
+| `site.yml` on three fresh servers | 101 s | 104 s | 91 s |
+| `site.yml` again (0 changes) | 43 s | 35 s | 41 s |
+| `restore.yml` | 4 s | 4 s | 4 s |
+| Game server stopped until GameServerDown fired | 17 s | 17 s | 19 s |
+| Game server back until the alert cleared | 5 s | 5 s | 5 s |
+
+All 18 checks passed in those three runs. The first run changed 31 things on the game server, 19 on the monitoring
+server and 17 on the backup server (one, two and one more than on the build machine).
+
+Open problem: in 2 of 9 runs on the laptop, the game server did not answer the test's first request after the second
+`site.yml` run (once "connection refused", once a 5-second timeout), so the test stopped there. Both happened before
+the check saved the server's journal, and the 6 runs since then passed, so the cause is not known yet. When it
+happens again, `tools/see_it_run.py` prints where the game server's last journal and `systemctl status` are.
+
 ## Using it on real servers
 
 1. Put the servers' addresses in a copy of `inventory/lab.ini`, and the path to your SSH key in `ansible_ssh_private_key_file`.
