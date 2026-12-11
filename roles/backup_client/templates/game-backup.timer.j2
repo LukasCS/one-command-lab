@@ -1,0 +1,10 @@
+[Unit]
+Description=Back up the game database every day
+
+[Timer]
+OnCalendar={{ backup_time }}
+Persistent=true
+RandomizedDelaySec=10m
+
+[Install]
+WantedBy=timers.target

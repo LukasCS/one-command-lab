@@ -1,0 +1,35 @@
+- name: Create the user that receives backups
+  ansible.builtin.user:
+    name: "{{ backup_user }}"
+    home: /srv/restic
+    shell: /usr/sbin/nologin
+    system: true
+
+- name: Make its .ssh folder
+  ansible.builtin.file:
+    path: /srv/restic/.ssh
+    state: directory
+    owner: "{{ backup_user }}"
+    group: "{{ backup_user }}"
+    mode: "0700"
+
+- name: Make the backup folder
+  ansible.builtin.file:
+    path: "{{ backup_repo_dir }}"
+    state: directory
+    owner: "{{ backup_user }}"
+    group: "{{ backup_user }}"
+    mode: "0700"
+
+- name: Allow that user file transfer over SSH only
+  ansible.builtin.copy:
+    dest: /etc/ssh/sshd_config.d/20-backup.conf
+    content: |
+      Match User {{ backup_user }}
+        ForceCommand internal-sftp
+        AllowTcpForwarding no
+        X11Forwarding no
+        PermitTTY no
+    mode: "0644"
+    validate: /usr/sbin/sshd -t -f %s
+  notify: Restart ssh

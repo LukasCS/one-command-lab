@@ -1,0 +1,105 @@
+- name: Install restic
+  ansible.builtin.apt:
+    name: [restic, openssh-client]
+    state: present
+    install_recommends: false
+
+- name: Make a key that only the backup uses
+  ansible.builtin.command:
+    cmd: ssh-keygen -q -t ed25519 -N "" -C "backup@{{ inventory_hostname }}" -f /root/.ssh/backup_ed25519
+    creates: /root/.ssh/backup_ed25519
+
+- name: Read the public key
+  ansible.builtin.slurp:
+    src: /root/.ssh/backup_ed25519.pub
+  register: backup_pub
+
+- name: Let that key in on the backup server
+  ansible.builtin.lineinfile:
+    path: /srv/restic/.ssh/authorized_keys
+    line: "{{ backup_pub.content | b64decode | trim }}"
+    create: true
+    owner: "{{ backup_user }}"
+    group: "{{ backup_user }}"
+    mode: "0600"
+  delegate_to: "{{ groups['backup'][0] }}"
+
+- name: Read the backup server's host key
+  ansible.builtin.slurp:
+    src: /etc/ssh/ssh_host_ed25519_key.pub
+  register: backup_hostkey
+  delegate_to: "{{ groups['backup'][0] }}"
+
+- name: Trust the backup server's host key
+  ansible.builtin.known_hosts:
+    path: /root/.ssh/known_hosts
+    name: "{{ backup_host }}"
+    key: "{{ backup_host }} {{ (backup_hostkey.content | b64decode).split()[:2] | join(' ') }}"
+
+- name: Use the backup key for the backup server
+  ansible.builtin.copy:
+    dest: /root/.ssh/config
+    content: |
+      Host {{ backup_host }}
+        User {{ backup_user }}
+        IdentityFile /root/.ssh/backup_ed25519
+        IdentitiesOnly yes
+    mode: "0600"
+
+- name: Make the restic settings folder
+  ansible.builtin.file:
+    path: /etc/restic
+    state: directory
+    mode: "0700"
+
+- name: Install the backup password (made once on the Ansible machine)
+  ansible.builtin.copy:
+    dest: /etc/restic/password
+    content: "{{ lookup('ansible.builtin.password', backup_password_file, length=32, chars=['ascii_letters', 'digits']) }}\n"
+    mode: "0600"
+  no_log: true
+
+- name: Install the restic settings
+  ansible.builtin.copy:
+    dest: /etc/restic/game.env
+    content: |
+      {% for k, v in restic_env.items() %}
+      export {{ k }}={{ v }}
+      {% endfor %}
+    mode: "0600"
+
+- name: Check whether the backup store exists
+  ansible.builtin.command:
+    cmd: restic cat config
+  environment: "{{ restic_env }}"
+  register: restic_config
+  changed_when: false
+  failed_when: false
+
+- name: Create the backup store
+  ansible.builtin.command:
+    cmd: restic init
+  environment: "{{ restic_env }}"
+  when: restic_config.rc != 0
+  changed_when: true
+
+- name: Install the backup script
+  ansible.builtin.template:
+    src: game-backup.sh.j2
+    dest: /usr/local/sbin/game-backup
+    mode: "0750"
+
+- name: Install the backup service and timer
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/etc/systemd/system/{{ item }}"
+    mode: "0644"
+  loop: [game-backup.service, game-backup.timer]
+  notify: Restart backup timer
+
+- name: Start the timer now and at boot
+  ansible.builtin.systemd_service:
+    name: game-backup.timer
+    state: started
+    enabled: true
+    daemon_reload: true

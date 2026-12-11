@@ -1,0 +1,16 @@
+# One command: ansible-playbook site.yml
+- name: Base setup on every host
+  hosts: all
+  roles: [common, node_exporter]
+
+- name: Backup storage
+  hosts: backup
+  roles: [backup_server]
+
+- name: Game server
+  hosts: game
+  roles: [gameserver, backup_client]
+
+- name: Monitoring
+  hosts: monitoring
+  roles: [monitoring]

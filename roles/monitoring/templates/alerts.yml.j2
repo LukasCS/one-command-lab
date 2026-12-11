@@ -1,0 +1,37 @@
+groups:
+  - name: lab
+    rules:
+      - alert: GameServerDown
+        expr: up{job="gameserver"} == 0
+        for: {{ game_down_for }}
+        labels: {severity: page}
+        annotations:
+          summary: "The game server on {{ '{{' }} $labels.instance {{ '}}' }} does not answer"
+
+      - alert: HostDown
+        expr: up{job="node"} == 0
+        for: 2m
+        labels: {severity: page}
+        annotations:
+          summary: "{{ '{{' }} $labels.instance {{ '}}' }} does not answer"
+
+      - alert: BackupTooOld
+        expr: time() - game_backup_last_success_timestamp_seconds > 26 * 3600
+        for: 10m
+        labels: {severity: ticket}
+        annotations:
+          summary: "No game backup has worked for more than 26 hours"
+
+      - alert: BackupNeverRan
+        expr: absent(game_backup_last_success_timestamp_seconds)
+        for: 26h
+        labels: {severity: ticket}
+        annotations:
+          summary: "The game backup has not reported in 26 hours"
+
+      - alert: DiskAlmostFull
+        expr: node_filesystem_avail_bytes{fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay"} < 0.1
+        for: 10m
+        labels: {severity: ticket}
+        annotations:
+          summary: "Less than 10% free on {{ '{{' }} $labels.instance {{ '}}' }} {{ '{{' }} $labels.mountpoint {{ '}}' }}"

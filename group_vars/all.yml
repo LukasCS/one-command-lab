@@ -1,0 +1,24 @@
+# Settings for every host. Change them here, not in the roles.
+timezone: UTC
+admin_user: ops
+admin_ssh_key_file: lab/.ssh/id_ed25519.pub
+
+game_port: 7777
+game_data_dir: /var/lib/gameserver
+
+prometheus_scrape_interval: 15s
+prometheus_retention: 15d
+game_down_for: 1m
+
+backup_user: restic
+backup_repo_dir: /srv/restic/game
+backup_staging_dir: /var/backups/game
+backup_time: "*-*-* 03:30:00"
+backup_keep_daily: 7
+backup_keep_weekly: 4
+# Kept on the machine that runs Ansible, never in the repo.
+backup_password_file: "{{ playbook_dir }}/secrets/restic-password"
+backup_host: "{{ hostvars[groups['backup'][0]].ansible_host }}"
+restic_env:
+  RESTIC_REPOSITORY: "sftp:{{ backup_user }}@{{ backup_host }}:{{ backup_repo_dir }}"
+  RESTIC_PASSWORD_FILE: /etc/restic/password

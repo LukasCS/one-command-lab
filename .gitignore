@@ -1,0 +1,5 @@
+.venv/
+secrets/
+lab/.ssh/
+__pycache__/
+*.retry

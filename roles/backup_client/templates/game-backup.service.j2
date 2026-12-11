@@ -1,0 +1,7 @@
+[Unit]
+Description=Back up the game database
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/game-backup

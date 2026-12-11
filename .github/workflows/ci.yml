@@ -1,0 +1,17 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Game program tests
+        run: python -m unittest discover -s tests -p "test_*.py"
+      - name: Playbook syntax
+        run: ansible-playbook --syntax-check site.yml restore.yml
+      - name: Full lab run against local containers
+        run: python lab/lab.py test

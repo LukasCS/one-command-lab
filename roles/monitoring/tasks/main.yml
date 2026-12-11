@@ -1,0 +1,46 @@
+- name: Install Prometheus
+  ansible.builtin.apt:
+    name: prometheus
+    state: present
+    install_recommends: false
+
+- name: Install the alert rules
+  ansible.builtin.template:
+    src: alerts.yml.j2
+    dest: /etc/prometheus/alerts.yml
+    mode: "0644"
+    validate: promtool check rules %s
+  notify: Reload prometheus
+
+- name: Install the Prometheus settings (targets come from the inventory)
+  ansible.builtin.template:
+    src: prometheus.yml.j2
+    dest: /etc/prometheus/prometheus.yml
+    mode: "0644"
+    validate: promtool check config --syntax-only %s
+  notify: Reload prometheus
+
+- name: Keep data for the set time
+  ansible.builtin.copy:
+    dest: /etc/default/prometheus
+    content: |
+      ARGS="--storage.tsdb.retention.time={{ prometheus_retention }}"
+    mode: "0644"
+  notify: Restart prometheus
+
+- name: Start Prometheus now and at boot
+  ansible.builtin.systemd_service:
+    name: prometheus
+    state: started
+    enabled: true
+
+- name: Apply changed settings now
+  ansible.builtin.meta: flush_handlers
+
+- name: Wait until Prometheus answers
+  ansible.builtin.uri:
+    url: http://127.0.0.1:9090/-/ready
+  register: prom_ready
+  retries: 30
+  delay: 1
+  until: prom_ready.status == 200

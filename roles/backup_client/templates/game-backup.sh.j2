@@ -1,0 +1,13 @@
+#!/bin/sh
+# Copies the game database safely, sends it to the backup server with restic,
+# drops old snapshots, and reports the time of the last good backup to Prometheus.
+set -eu
+. /etc/restic/game.env
+mkdir -p {{ backup_staging_dir }}
+sqlite3 {{ game_data_dir }}/game.db ".backup '{{ backup_staging_dir }}/game.db'"
+restic backup --quiet --tag game --host {{ inventory_hostname }} {{ backup_staging_dir }}
+restic forget --quiet --tag game --keep-daily {{ backup_keep_daily }} --keep-weekly {{ backup_keep_weekly }} --prune
+out=/var/lib/prometheus/node-exporter/game_backup.prom
+size=$(stat -c %s {{ backup_staging_dir }}/game.db)
+printf 'game_backup_last_success_timestamp_seconds %s\ngame_backup_last_size_bytes %s\n' "$(date +%s)" "$size" > "$out.tmp"
+mv "$out.tmp" "$out"

@@ -1,0 +1,27 @@
+- name: Install the node exporter
+  ansible.builtin.apt:
+    name: prometheus-node-exporter
+    state: present
+    install_recommends: false
+
+- name: Make the folder for metrics written by scripts
+  ansible.builtin.file:
+    path: /var/lib/prometheus/node-exporter
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Read metrics files from that folder
+  ansible.builtin.copy:
+    dest: /etc/default/prometheus-node-exporter
+    content: |
+      ARGS="--collector.textfile.directory=/var/lib/prometheus/node-exporter"
+    mode: "0644"
+  notify: Restart node exporter
+
+- name: Start the node exporter now and at boot
+  ansible.builtin.systemd_service:
+    name: prometheus-node-exporter
+    state: started
+    enabled: true

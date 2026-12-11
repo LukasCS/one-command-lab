@@ -1,0 +1,20 @@
+[Unit]
+Description=Dice game server
+After=network-online.target
+
+[Service]
+User=gameserver
+Group=gameserver
+Environment=GAME_PORT={{ game_port }}
+Environment=GAME_DB={{ game_data_dir }}/game.db
+ExecStart=/usr/bin/python3 /usr/local/bin/gameserver
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths={{ game_data_dir }}
+
+[Install]
+WantedBy=multi-user.target

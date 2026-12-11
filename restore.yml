@@ -1,0 +1,43 @@
+# Puts the game data back from the newest backup:
+#   ansible-playbook restore.yml
+- name: Restore the game data from the newest backup
+  hosts: game
+  tasks:
+    - name: Stop the game server
+      ansible.builtin.systemd_service:
+        name: gameserver
+        state: stopped
+
+    - name: Restore the newest snapshot
+      ansible.builtin.command:
+        cmd: restic restore latest --target /
+      environment: "{{ restic_env }}"
+      changed_when: true
+
+    - name: Put the database back
+      ansible.builtin.copy:
+        src: "{{ backup_staging_dir }}/game.db"
+        dest: "{{ game_data_dir }}/game.db"
+        remote_src: true
+        owner: gameserver
+        group: gameserver
+        mode: "0640"
+
+    - name: Remove the old write-ahead files
+      ansible.builtin.file:
+        path: "{{ game_data_dir }}/game.db{{ item }}"
+        state: absent
+      loop: ["-wal", "-shm"]
+
+    - name: Start the game server
+      ansible.builtin.systemd_service:
+        name: gameserver
+        state: started
+
+    - name: Wait until it answers
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:{{ game_port }}/health"
+      register: health
+      retries: 20
+      delay: 1
+      until: health.status == 200
