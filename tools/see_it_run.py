@@ -12,6 +12,7 @@ results/lab-run.json is copied to results/lab-run-laptop-<n>.json.
 Needs Docker with privileged containers (the lab servers run systemd). Exit code 1 when a check fails.
 """
 import json
+import os
 import pathlib
 import re
 import subprocess
@@ -23,6 +24,7 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 IMAGE = "one-command-lab-controller"
 NET, SUBNET = "lab-net", "172.30.0.0/24"
 results = []
+RECORD = os.environ.get("RECORD_SHOTS")   # set by tools/record_run.py: output as it comes, and pictures (tools/peek.py)
 
 
 def check(name, good, detail=""):
@@ -59,9 +61,30 @@ def one_run(n):
               "; (while sleep 2; do docker exec lab-game1 journalctl --no-pager -o short-precise -n 600 > /tmp/j 2>/dev/null && mv /tmp/j /out/game-journal.txt;"
               " docker exec lab-game1 sh -c 'systemctl status gameserver --no-pager; ss -ltnp' > /tmp/s 2>/dev/null && mv /tmp/s /out/game-status.txt; done) &"
               " python3 lab/lab.py test; code=$?; cp results/lab-run.json /out/ 2>/dev/null; exit $code")
-    ran = docker("run", "--rm", "--name", "lab-controller", "--network", NET, "-v", "/var/run/docker.sock:/var/run/docker.sock",
-                 "-v", f"{ROOT}:/src:ro", "-v", f"{out}:/out", IMAGE, "bash", "-c", script, timeout=1800)
-    said = re.sub(r"\x1b\[[0-9;]*m", "", ran.stdout.decode("utf-8", "replace") + ran.stderr.decode("utf-8", "replace"))
+    command = ["docker", "run", "--rm", "--name", "lab-controller", "--network", NET, "-v", "/var/run/docker.sock:/var/run/docker.sock",
+               "-v", f"{ROOT}:/src:ro", "-v", f"{out}:/out", IMAGE, "bash", "-c", script]
+    if RECORD:
+        # The controller's output line by line as it comes, and pictures of Prometheus and the game meanwhile.
+        sys.path.insert(0, str(ROOT / "tools"))
+        from peek import Peek
+        peek = Peek(RECORD, NET, IMAGE)
+        peek.start()
+        command[2:2] = ["-e", "PYTHONUNBUFFERED=1"]
+        proc = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        lines = []
+        try:
+            for raw in proc.stdout:
+                line = re.sub(r"\x1b\[[0-9;]*m", "", raw.decode("utf-8", "replace")).rstrip()
+                lines.append(line)
+                print("  | " + line[:300], flush=True)
+            proc.wait(timeout=1800)
+        finally:
+            peek.finish()
+        ran = subprocess.CompletedProcess(command, proc.returncode)
+        said = "\n".join(lines) + "\n"
+    else:
+        ran = docker(*command[1:], timeout=1800)
+        said = re.sub(r"\x1b\[[0-9;]*m", "", ran.stdout.decode("utf-8", "replace") + ran.stderr.decode("utf-8", "replace"))
     unit = re.search(r"Ran (\d+) tests?.*?\n\s*\n?OK", said, re.S)
     check(f"run {n}: the game's unit tests pass", unit, unit.group(0).split()[1] + " tests" if unit else said[-800:])
     (out / "controller.log").write_text(said, encoding="utf-8")

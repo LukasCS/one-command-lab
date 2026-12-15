@@ -1,0 +1,27 @@
+{
+ "name": "One-Command Lab",
+ "repo": "https://github.com/LukasCS/one-command-lab",
+ "where": "a Windows laptop (Intel Core Ultra 9 275HX, Docker Desktop; Ansible in a controller container, three Ubuntu 24.04 containers with systemd as the servers)",
+ "why_recorded": "The project sets up servers over SSH with Ansible; there is nothing a browser tab could run, so this page shows a recorded run instead.",
+ "summary": "Ansible playbooks that turn three fresh Ubuntu 24.04 servers into a small game setup with one command: a game server under systemd with Prometheus metrics, Prometheus with alert rules, and daily restic backups to a backup server. In this run tools/see_it_run.py starts a controller container with ansible-core, which runs lab/lab.py test: three fresh servers, site.yml, site.yml again (0 changes), the 18 checks, a restore after the game database is deleted, and the GameServerDown alert firing and clearing. The lines that start with | are the controller's output as it came. For the recording, two small forwarding containers made Prometheus and the game reachable from the laptop, and a headless Chrome took a picture whenever Prometheus' targets or alerts changed. Ubuntu's prometheus package has no web UI pages, so each picture is a real API answer (the URL, the time, its fields as a table, and the raw answer below).",
+ "how_to_run": [
+  "git clone https://github.com/LukasCS/one-command-lab && cd one-command-lab",
+  "python3 -m venv .venv && .venv/bin/pip install -r requirements.txt",
+  "PATH=$PWD/.venv/bin:$PATH python3 lab/lab.py test      # on Linux, needs Docker",
+  "python tools/see_it_run.py          # from Windows: the run recorded here",
+  "python tools/record_run.py -- python tools/see_it_run.py   # record it again"
+ ],
+ "step_pattern": "^(ok|FAIL|     picture|\\d+ of \\d+|  \\| (PASS|FAIL|lab is up))",
+ "numbers": [
+  ["Step (laptop, 2026-12-11)", "Run 1", "Run 2", "Run 3"],
+  ["site.yml on three fresh servers", "101 s", "104 s", "91 s"],
+  ["site.yml again (0 changes)", "43 s", "35 s", "41 s"],
+  ["restore.yml", "4 s", "4 s", "4 s"],
+  ["Game server stopped until GameServerDown fired", "17 s", "17 s", "19 s"],
+  ["Game server back until the alert cleared", "5 s", "5 s", "5 s"]
+ ],
+ "numbers_note": "From the README. The test run uses a 5-second scrape interval and a 15-second alert wait; group_vars/all.yml keeps 15 seconds and 1 minute for real servers. Open problem from the README: in 2 of 9 laptop runs the game server did not answer the test's first request after the second site.yml run.",
+ "notes": [
+  "The game's players (ana, bo, cy, dee, eli) and their rolls are made by the test."
+ ]
+}

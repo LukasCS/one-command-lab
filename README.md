@@ -13,6 +13,11 @@ ansible-playbook restore.yml   # put the game data back from the newest backup
 
 Only `ansible-core` is needed: the roles use built-in modules and no Galaxy collections. All packages come from Ubuntu's own archive.
 
+**See it: https://lukascs.github.io/one-command-lab/** (a recording of a real run on 2026-12-15: three fresh servers set up
+by Ansible, the 18 checks, the restore and the GameServerDown alert firing and clearing, played back step by step with
+the controller's output and Prometheus' answers. It sets up servers, so nothing could run in a browser tab; run it
+yourself with the commands below.)
+
 ## Tested against local containers
 
 `lab/lab.py test` starts three containers that act as fresh servers (Ubuntu 24.04 with systemd, SSH and Python only), runs the playbooks over SSH like on real servers, checks the result and removes the containers.

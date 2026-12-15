@@ -1,0 +1,240 @@
+{
+"started": "2026-12-15T18:54:25-03:00",
+"date": "2026-12-15",
+"machine": "Windows 11, Intel(R) Core(TM) Ultra 9 275HX",
+"command": "D:\\MastersPlan\\JobsAPP\\.venv\\Scripts\\python.exe tools\\see_it_run.py",
+"exit_code": 0,
+"duration_s": 155.0,
+"lines": [
+{
+"t": 1.35,
+"text": "ok   the controller image builds (Python 3.13, ansible-core, ssh, docker) "
+},
+{
+"t": 4.39,
+"text": "  | Ran 5 tests in 1.105s"
+},
+{
+"t": 4.39,
+"text": "  | "
+},
+{
+"t": 4.39,
+"text": "  | OK"
+},
+{
+"t": 6.93,
+"text": "  | lab is up: game1 172.30.0.10, monitor1 172.30.0.11, backup1 172.30.0.12"
+},
+{
+"t": 65.28,
+"text": "  | PASS  site.yml sets up three fresh servers in one run  (58 s, changed backup1 17, game1 31, monitor1 19)"
+},
+{
+"t": 71.71,
+"text": "     picture: Prometheus /api/v1/targets, 1 of 5 targets up"
+},
+{
+"t": 71.75,
+"text": "     picture: Prometheus /api/v1/alerts, an alert pending"
+},
+{
+"t": 73.79,
+"text": "     picture: Prometheus /api/v1/targets, 4 of 5 targets up"
+},
+{
+"t": 75.84,
+"text": "     picture: Prometheus /api/v1/targets, 5 of 5 targets up"
+},
+{
+"t": 90.77,
+"text": "  | PASS  a second run changes nothing  (25 s, changed backup1 0, game1 0, monitor1 0)"
+},
+{
+"t": 90.81,
+"text": "  | PASS  the game server answers from outside its server  (5 players)"
+},
+{
+"t": 90.9,
+"text": "  | PASS  the game server runs as its own user under systemd"
+},
+{
+"t": 91.1,
+"text": "  | PASS  SSH password logins are off on every server"
+},
+{
+"t": 91.28,
+"text": "  | PASS  the admin user can log in with the key and use sudo"
+},
+{
+"t": 91.28,
+"text": "  | PASS  Prometheus scrapes all 5 targets and all are up  (gameserver 172.30.0.10:7777, node 172.30.0.10:9100, node 172.30.0.11:9100, node 172.30.0.12:9100, prometheus 127.0.0.1:9090)"
+},
+{
+"t": 92.13,
+"text": "     picture: the game's /scores answer, seen from outside its server"
+},
+{
+"t": 92.28,
+"text": "  | PASS  Prometheus sees the game's 5 players"
+},
+{
+"t": 92.28,
+"text": "  | PASS  the alert rules are loaded  (BackupNeverRan, BackupTooOld, DiskAlmostFull, GameServerDown, HostDown)"
+},
+{
+"t": 92.35,
+"text": "  | PASS  the backup timer is on"
+},
+{
+"t": 94.12,
+"text": "  | PASS  a backup runs"
+},
+{
+"t": 95.01,
+"text": "  | PASS  the backup is on the backup server  (1 snapshot)"
+},
+{
+"t": 99.02,
+"text": "  | PASS  Prometheus sees the time of the last backup"
+},
+{
+"t": 99.26,
+"text": "  | PASS  the backup key cannot open a shell on the backup server  (This service allows sftp connections only.)"
+},
+{
+"t": 102.23,
+"text": "     picture: Prometheus /api/v1/targets, 4 of 5 targets up"
+},
+{
+"t": 104.19,
+"text": "  | PASS  restore.yml brings back the lost data  (players after the loss 0, after the restore 5, 4 s)"
+},
+{
+"t": 108.33,
+"text": "     picture: Prometheus /api/v1/targets, 5 of 5 targets up"
+},
+{
+"t": 108.38,
+"text": "     picture: Prometheus /api/v1/alerts, nothing pending or firing"
+},
+{
+"t": 113.2,
+"text": "  | PASS  no game alert is pending before the stop"
+},
+{
+"t": 118.5,
+"text": "     picture: Prometheus /api/v1/targets, 4 of 5 targets up"
+},
+{
+"t": 118.54,
+"text": "     picture: Prometheus /api/v1/alerts, an alert pending"
+},
+{
+"t": 138.3,
+"text": "  | PASS  GameServerDown fires when the game server stops  (25.0 s after the stop (rule waits 15 s))"
+},
+{
+"t": 138.85,
+"text": "     picture: Prometheus /api/v1/alerts, an alert firing"
+},
+{
+"t": 142.9,
+"text": "     picture: Prometheus /api/v1/targets, 5 of 5 targets up"
+},
+{
+"t": 148.38,
+"text": "  | PASS  the alert clears when it is back  (10.0 s)"
+},
+{
+"t": 149.71,
+"text": "  | "
+},
+{
+"t": 149.71,
+"text": "  | 18 of 18 checks passed"
+},
+{
+"t": 151.83,
+"text": "ok   run 1: the game's unit tests pass 5 tests"
+},
+{
+"t": 151.83,
+"text": "     full output: ~\\AppData\\Local\\Temp\\lab-out-jgr5q145\\controller.log"
+},
+{
+"t": 151.83,
+"text": "ok   run 1: lab/lab.py test passes 18 checks ok, 0 failed"
+},
+{
+"t": 151.83,
+"text": "     times: {'upSeconds': 2.4, 'firstRunSeconds': 58.4, 'secondRunSeconds': 25.5, 'restoreSeconds': 3.9, 'alertSeconds': 25.0, 'resolveSeconds': 10.0}; second run changed: {'backup1': 0, 'game1': 0, 'monitor1': 0}"
+},
+{
+"t": 152.33,
+"text": "3 of 3"
+}
+],
+"shots": [
+{
+"t": 71.71,
+"file": "shot-01.png",
+"source": "01-prometheus-targets.png"
+},
+{
+"t": 71.75,
+"file": "shot-02.png",
+"source": "02-prometheus-alerts.png"
+},
+{
+"t": 73.79,
+"file": "shot-03.png",
+"source": "03-prometheus-targets.png"
+},
+{
+"t": 75.84,
+"file": "shot-04.png",
+"source": "04-prometheus-targets.png"
+},
+{
+"t": 92.13,
+"file": "shot-05.png",
+"source": "05-game-scores.png"
+},
+{
+"t": 102.23,
+"file": "shot-06.png",
+"source": "06-prometheus-targets.png"
+},
+{
+"t": 108.33,
+"file": "shot-07.png",
+"source": "07-prometheus-targets.png"
+},
+{
+"t": 108.38,
+"file": "shot-08.png",
+"source": "08-prometheus-alerts.png"
+},
+{
+"t": 118.5,
+"file": "shot-09.png",
+"source": "09-prometheus-targets.png"
+},
+{
+"t": 118.54,
+"file": "shot-10.png",
+"source": "10-prometheus-alerts.png"
+},
+{
+"t": 138.85,
+"file": "shot-11.png",
+"source": "11-prometheus-alerts.png"
+},
+{
+"t": 142.89,
+"file": "shot-12.png",
+"source": "12-prometheus-targets.png"
+}
+]
+}
