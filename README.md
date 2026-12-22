@@ -103,3 +103,13 @@ What it does not do: no firewall rules, no TLS on the game or on Prometheus, no 
 ## License
 
 MIT
+
+## Screenshots
+
+![The replay page](docs/replay.png)
+
+![Recorded run, step 1](docs/recording/shot-01.png)
+
+![Recorded run, step 6](docs/recording/shot-06.png)
+
+![Recorded run, step 12](docs/recording/shot-12.png)
